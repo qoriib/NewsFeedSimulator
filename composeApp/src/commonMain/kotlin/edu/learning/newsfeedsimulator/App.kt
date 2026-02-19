@@ -1,49 +1,53 @@
 package edu.learning.newsfeedsimulator
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.material.Button
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import newsfeedsimulator.composeapp.generated.resources.Res
-import newsfeedsimulator.composeapp.generated.resources.compose_multiplatform
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 @Composable
-@Preview
 fun App() {
-    MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
+    // Instance NewsViewModel yang akan dibagikan di seluruh aplikasi KMP
+    val newsViewModel = remember { NewsViewModel() }
+    NewsFeedScreen(newsViewModel)
+}
+
+@Composable
+fun NewsFeedScreen(newsViewModel: NewsViewModel) {
+    val filteredNews by newsViewModel.filteredNews.collectAsState(initial = "Menunggu berita teknologi...")
+    val readCount by newsViewModel.readCount.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeContentPadding()
+    ) {
+        Text(text = "Berita Teknologi Terkini")
+        Text(text = filteredNews)
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(text = "Berita yang sudah dibaca: $readCount")
+        Button(onClick = { 
+            newsViewModel.incrementReadCount()
+            coroutineScope.launch {
+                // Contoh penggunaan fetchNewsDetails. Di aplikasi nyata, Anda akan menggunakan objek News yang sebenarnya.
+                val dummyNews = News(0, "", "", "")
+                val details = newsViewModel.fetchNewsDetails(dummyNews)
+                println(details)
             }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
-            }
+        }) {
+            Text("Tandai sebagai sudah dibaca & Ambil Detail")
         }
     }
 }
